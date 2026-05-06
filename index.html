@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ELEVATE — Area Management SOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Matched to Elevate Handbook · Onyx + Pulsing Red */
+    --red: #dc2626;
+    --red-light: #fca5a5;
+    --red-deep: #7f1d1d;
+    --black: #0a0a0a;
+    --surface: #111111;
+    --surface-2: #161616;
+    --ink: #f5f5f5;
+    --bone: #f5f5f5;
+    --ink-muted: #a3a3a3;
+    --ink-dim: #737373;
+    --line: #262626;
+    --line-strong: #3f3f3f;
+    --gray: #a3a3a3;
+    --gray-dark: #525252;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--black);
+    color: var(--bone);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 6vh 8vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.prev {
+    transform: translateX(-40px);
+  }
+
+  /* Slide number / chrome */
+  .slide-num {
+    position: absolute;
+    top: 4vh;
+    right: 4vw;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gray);
+    letter-spacing: 0.2em;
+  }
+
+  .slide-tag {
+    position: absolute;
+    top: 4vh;
+    left: 4vw;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--red);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .slide-tag::before {
+    content: "■  ";
+  }
+
+  /* Typography */
+  h1.mega {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(5rem, 18vw, 16rem);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffe4e4 0%, #fca5a5 30%, #dc2626 65%, #7f1d1d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter:
+      drop-shadow(0 0 14px rgba(252, 165, 165, .85))
+      drop-shadow(0 0 30px rgba(220, 38, 38, .65))
+      drop-shadow(0 0 70px rgba(220, 38, 38, .45));
+    animation: heroGlow 4s ease-in-out infinite;
+  }
+
+  h1.mega .accent {
+    display: inline-block;
+    background: linear-gradient(180deg, #ffd1d1 0%, #f87171 35%, #b91c1c 70%, #450a0a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  @keyframes heroGlow {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 14px rgba(252, 165, 165, .85))
+        drop-shadow(0 0 30px rgba(220, 38, 38, .65))
+        drop-shadow(0 0 70px rgba(220, 38, 38, .45));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 20px rgba(255, 200, 200, 1))
+        drop-shadow(0 0 45px rgba(248, 113, 113, .85))
+        drop-shadow(0 0 100px rgba(220, 38, 38, .7));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    h1.mega { animation: none; }
+  }
+
+  h2.title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-bottom: 0.4em;
+  }
+
+  h2.title .red {
+    background: linear-gradient(180deg, #ffd1d1 0%, #f87171 35%, #dc2626 70%, #7f1d1d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter:
+      drop-shadow(0 0 6px rgba(248, 113, 113, .5))
+      drop-shadow(0 0 16px rgba(220, 38, 38, .35));
+  }
+
+  h3.sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    margin-bottom: 1.5em;
+  }
+
+  p.lede {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    line-height: 1.45;
+    max-width: 60ch;
+    color: var(--bone);
+    font-weight: 400;
+  }
+
+  p.lede strong { color: var(--red); font-weight: 700; }
+
+  /* Cover slide */
+  .cover {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 50%, rgba(127, 29, 29, .55) 0%, rgba(80, 10, 10, .35) 30%, rgba(10, 10, 10, .95) 70%, #0a0a0a 100%),
+      var(--black);
+  }
+
+  .cover .hero {
+    position: relative;
+  }
+
+  .cover .meta {
+    position: absolute;
+    bottom: 6vh;
+    left: 8vw;
+    right: 8vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .cover .meta strong { color: var(--bone); display: block; font-size: 0.7rem; }
+
+  .cover .stripe {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--red-deep), var(--red), var(--red-deep));
+    box-shadow: 0 0 24px rgba(220, 38, 38, .6);
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: left;
+    z-index: -1;
+  }
+
+  .slide.active .cover .stripe {
+    animation: stripeIn 0.9s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  @keyframes stripeIn {
+    to { transform: translateY(-50%) scaleX(1); }
+  }
+
+  /* Two-column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .col-side {
+    border-left: 4px solid var(--red);
+    padding-left: 2rem;
+  }
+
+  .col-side .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .col-side h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 2.4rem;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 1.2rem;
+    color: var(--bone);
+  }
+
+  .col-side ul { list-style: none; }
+
+  .col-side li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #e5e5e5;
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .col-side li::before {
+    content: "→";
+    color: var(--red);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Bullet list — large */
+  .big-list {
+    list-style: none;
+    margin-top: 1rem;
+  }
+
+  .big-list li {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(1rem, 1.5vw, 1.4rem);
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 1.2rem;
+    align-items: baseline;
+  }
+
+  .big-list li .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--red);
+    font-weight: 700;
+    min-width: 2.5rem;
+  }
+
+  /* Definition / pill table */
+  .deftable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+
+  .deftable td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #e5e5e5;
+  }
+
+  .deftable td:first-child {
+    font-family: 'Anton', sans-serif;
+    text-transform: uppercase;
+    color: var(--red);
+    width: 30%;
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* Checklist */
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .check-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .25);
+  }
+
+  .check-item .check-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    color: var(--bone);
+    margin-bottom: 0.3rem;
+  }
+
+  .check-item .check-desc {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  /* Cadence timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .stage {
+    border-top: 3px solid var(--red);
+    padding-top: 1rem;
+    position: relative;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 13px;
+    height: 13px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(220, 38, 38, .7), 0 0 0 1px rgba(248, 113, 113, .25) inset;
+  }
+
+  .stage .stage-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .stage .stage-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .stage .stage-desc {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  /* Big quote */
+  .big-quote {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2rem, 5vw, 5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .big-quote .red {
+    background: linear-gradient(180deg, #ffd1d1 0%, #f87171 35%, #dc2626 70%, #7f1d1d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter:
+      drop-shadow(0 0 6px rgba(248, 113, 113, .5))
+      drop-shadow(0 0 16px rgba(220, 38, 38, .35));
+  }
+
+  /* Format card */
+  .format-card {
+    background: linear-gradient(135deg, #1a0e0e 0%, var(--surface) 100%);
+    border: 1px solid var(--red);
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    margin-top: 1.5rem;
+    max-width: 700px;
+    box-shadow: 0 0 24px rgba(220, 38, 38, .2), 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45);
+  }
+
+  .format-card .field {
+    display: flex;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed var(--line-strong);
+    font-size: 1rem;
+  }
+
+  .format-card .field:last-child { border-bottom: none; }
+
+  .format-card .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--red-light);
+    font-weight: 700;
+    min-width: 180px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .format-card .field-blank {
+    flex: 1;
+    border-bottom: 1px solid var(--line-strong);
+    height: 1px;
+    margin-left: 1rem;
+  }
+
+  /* Closing */
+  .closing {
+    text-align: center;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 50%, rgba(127, 29, 29, .55) 0%, rgba(80, 10, 10, .35) 30%, rgba(10, 10, 10, .95) 70%, #0a0a0a 100%),
+      var(--black);
+  }
+
+  .closing h1.mega { font-size: clamp(4rem, 14vw, 12rem); }
+
+  /* Nav controls */
+  .nav {
+    position: fixed;
+    bottom: 3vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    z-index: 50;
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .nav button {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--bone);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav button:hover {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+    border-color: var(--red);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, .5), 0 0 0 1px rgba(248, 113, 113, .25) inset;
+  }
+
+  .nav .counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gray);
+    letter-spacing: 0.15em;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* Progress bar */
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--surface);
+    z-index: 50;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red-deep), var(--red), var(--red-light));
+    box-shadow: 0 0 12px rgba(220, 38, 38, .7);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Hint */
+  .hint {
+    position: fixed;
+    bottom: 3vh;
+    right: 4vw;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gray-dark);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 50;
+  }
+  .hint kbd {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    color: var(--bone);
+    font-family: inherit;
+    margin: 0 0.15rem;
+  }
+
+  /* Section dividers */
+  .section-mark {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-mark .num {
+    font-family: 'Anton', sans-serif;
+    font-size: 6rem;
+    line-height: 0.8;
+    background: linear-gradient(180deg, #ffe4e4 0%, #fca5a5 30%, #dc2626 65%, #7f1d1d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter:
+      drop-shadow(0 0 8px rgba(248, 113, 113, .6))
+      drop-shadow(0 0 20px rgba(220, 38, 38, .45));
+  }
+
+  .section-mark .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gray);
+    text-transform: uppercase;
+  }
+
+  .section-mark .label strong {
+    display: block;
+    font-family: 'Anton', sans-serif;
+    font-size: 2.5rem;
+    color: var(--bone);
+    letter-spacing: 0.02em;
+    margin-top: 0.3rem;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .slide { padding: 8vh 6vw; }
+    .two-col { grid-template-columns: 1fr; gap: 2rem; }
+    .checklist { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: 1fr; gap: 1.5rem; }
+    .format-card .field-label { min-width: auto; }
+    .format-card .field { flex-direction: column; align-items: flex-start; }
+    .format-card .field-blank { display: none; }
+  }
+
+  ::selection { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. COVER -->
+  <section class="slide active cover" data-slide="1">
+    <span class="slide-tag">SOP / Connor's Team</span>
+    <span class="slide-num">01 / 14</span>
+    <div class="hero">
+      <div class="stripe"></div>
+      <h1 class="mega">ELE<span class="accent">VATE</span></h1>
+    </div>
+    <div class="meta">
+      <div>
+        <strong>Area Management SOP</strong>
+        Owned by Connor
+      </div>
+      <div>
+        <strong>Version 1.0</strong>
+        Door-to-Door / Solar
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WHY -->
+  <section class="slide" data-slide="2">
+    <span class="slide-tag">Why this exists</span>
+    <span class="slide-num">02 / 14</span>
+    <h2 class="title">Stop deciding<br>the <span class="red">same thing</span><br>every day.</h2>
+    <p class="lede">The system decides. <strong>Connor owns it.</strong> The Assigner runs it. Reps work inside it. Nobody becomes the bottleneck.</p>
+  </section>
+
+  <!-- 3. THE GOALS -->
+  <section class="slide" data-slide="3">
+    <span class="slide-tag">Purpose</span>
+    <span class="slide-num">03 / 14</span>
+    <h3 class="sub">Six things this system delivers</h3>
+    <h2 class="title">What great <span class="red">looks like.</span></h2>
+    <ul class="big-list">
+      <li><span class="num">01</span>Raise production by squeezing every area.</li>
+      <li><span class="num">02</span>Stop repeating the same daily decisions.</li>
+      <li><span class="num">03</span>Give reps real ownership of their area.</li>
+      <li><span class="num">04</span>Organize car groups around areas, not personalities.</li>
+      <li><span class="num">05</span>Keep it simple enough to follow on day one.</li>
+      <li><span class="num">06</span>No bottlenecks — Connor, Assigner, or rep.</li>
+    </ul>
+  </section>
+
+  <!-- 4. THE TWO SIDES -->
+  <section class="slide" data-slide="4">
+    <span class="slide-tag">How it runs</span>
+    <span class="slide-num">04 / 14</span>
+    <h3 class="sub">Two sides. One system.</h3>
+    <h2 class="title">Connor owns it.<br><span class="red">Two roles run it.</span></h2>
+    <div class="two-col" style="margin-top:2rem;">
+      <div class="col-side">
+        <div class="label">Side 01</div>
+        <h3>Assigner /<br>Stakeholder</h3>
+        <ul>
+          <li>Assigns area</li>
+          <li>Tracks doors, pins, leads</li>
+          <li>Holds the line</li>
+          <li>Runs the GroupMe</li>
+        </ul>
+      </div>
+      <div class="col-side">
+        <div class="label">Side 02</div>
+        <h3>The Rep</h3>
+        <ul>
+          <li>Owns the area assigned</li>
+          <li>Squeezes before requesting new</li>
+          <li>Uses the GroupMe format</li>
+          <li>Respects the line</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DEFINITIONS -->
+  <section class="slide" data-slide="5">
+    <span class="slide-tag">Language</span>
+    <span class="slide-num">05 / 14</span>
+    <h2 class="title">Speak the <span class="red">same language.</span></h2>
+    <table class="deftable">
+      <tr><td>Quadrant</td><td>A defined section within Central Florida that contains multiple areas inside it.</td></tr>
+      <tr><td>Area</td><td>A defined block of doors assigned to one rep or one car group.</td></tr>
+      <tr><td>Squeeze</td><td>Knocking the area thoroughly enough to capture every reasonable lead before rotating off.</td></tr>
+      <tr><td>Pin</td><td>A marked door for follow-up — not-home, callback, decision-maker out, active deal.</td></tr>
+      <tr><td>Lead</td><td>A homeowner with buying intent that needs a follow-up appointment.</td></tr>
+      <tr><td>New Move</td><td>A reassignment to a new area when the current one is worked out.</td></tr>
+      <tr><td>Hold the Line</td><td>Enforcing the rule that an area must be worked to standard before a new one is given.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. SECTION MARK: ASSIGNER -->
+  <section class="slide" data-slide="6">
+    <span class="slide-tag">Side One</span>
+    <span class="slide-num">06 / 14</span>
+    <div class="section-mark">
+      <div class="num">01</div>
+      <div class="label">Side<strong>The Assigner / Stakeholder</strong></div>
+    </div>
+    <p class="lede">The single point of decision for every area assignment. Runs the system Connor owns. <strong>Holds the line — every time.</strong></p>
+  </section>
+
+  <!-- 7. ASSIGNER RESPONSIBILITIES -->
+  <section class="slide" data-slide="7">
+    <span class="slide-tag">Assigner / Stakeholder</span>
+    <span class="slide-num">07 / 14</span>
+    <h3 class="sub">Daily responsibilities</h3>
+    <h2 class="title">Run the <span class="red">system.</span></h2>
+    <ul class="big-list">
+      <li><span class="num">01</span>Assign new area only when standards are met.</li>
+      <li><span class="num">02</span>Track doors knocked in every active area.</li>
+      <li><span class="num">03</span>Manage the GroupMe — every request runs through it.</li>
+      <li><span class="num">04</span>Acknowledge in 15 min. Answer in 30 min.</li>
+      <li><span class="num">05</span>Stay calm, specific, supportive, consistent.</li>
+      <li><span class="num">06</span>Create pins, leads, and new moves when an area calls for it.</li>
+    </ul>
+  </section>
+
+  <!-- 8. PRE-ASSIGNMENT CHECKLIST -->
+  <section class="slide" data-slide="8">
+    <span class="slide-tag">Before assigning</span>
+    <span class="slide-num">08 / 14</span>
+    <h2 class="title">Six checks.<br><span class="red">All yes, or no area.</span></h2>
+    <div class="checklist">
+      <div class="check-item">
+        <div class="check-title">Area Squeezed</div>
+        <div class="check-desc">Door count meets threshold; pins and leads logged.</div>
+      </div>
+      <div class="check-item">
+        <div class="check-title">Pins Handled</div>
+        <div class="check-desc">All not-homes and callbacks pinned with a return plan.</div>
+      </div>
+      <div class="check-item">
+        <div class="check-title">Leads Logged</div>
+        <div class="check-desc">Every lead in the CRM with appointment status updated.</div>
+      </div>
+      <div class="check-item">
+        <div class="check-title">Car Group Fit</div>
+        <div class="check-desc">New area fits the rep's car group location and travel time.</div>
+      </div>
+      <div class="check-item">
+        <div class="check-title">No Overlap</div>
+        <div class="check-desc">Not currently or recently worked by another rep / group.</div>
+      </div>
+      <div class="check-item">
+        <div class="check-title">Production Fit</div>
+        <div class="check-desc">Matches rep's skill and the day's priority targets.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. HOLD THE LINE -->
+  <section class="slide" data-slide="9">
+    <span class="slide-tag">How reps earn the next area</span>
+    <span class="slide-num">09 / 14</span>
+    <h2 class="title">Earn the <span class="red">next area.</span></h2>
+    <p class="lede" style="margin-bottom:2rem;">No shortcuts. No exceptions. The standard is the standard.</p>
+    <ul class="big-list">
+      <li><span class="num">→</span><strong style="color:var(--red);font-weight:700;">Squeeze the current area.</strong>&nbsp; Hit the door count. Work it to standard before asking.</li>
+      <li><span class="num">→</span><strong style="color:var(--red);font-weight:700;">Handle every pin.</strong>&nbsp; Not-homes returned. Callbacks closed. Nothing left hanging.</li>
+      <li><span class="num">→</span><strong style="color:var(--red);font-weight:700;">Log every lead.</strong>&nbsp; In the CRM, with appointment status updated.</li>
+      <li><span class="num">→</span><strong style="color:var(--red);font-weight:700;">Submit in format.</strong>&nbsp; GroupMe request, all fields filled. Then you get the move.</li>
+    </ul>
+  </section>
+
+  <!-- 10. DAILY CADENCE -->
+  <section class="slide" data-slide="10">
+    <span class="slide-tag">Assigner's day</span>
+    <span class="slide-num">10 / 14</span>
+    <h2 class="title">Daily <span class="red">cadence.</span></h2>
+    <div class="timeline">
+      <div class="stage">
+        <div class="stage-time">Pre-launch</div>
+        <div class="stage-title">Plan</div>
+        <div class="stage-desc">Confirm initial assignments per car group. Post the day's plan.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-time">First knock</div>
+        <div class="stage-title">Verify</div>
+        <div class="stage-desc">Every rep in their area. Resolve overlaps immediately.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-time">Mid-shift</div>
+        <div class="stage-title">Process</div>
+        <div class="stage-desc">Requests in order. Update tracker. Create new moves.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-time">Power hour</div>
+        <div class="stage-title">React</div>
+        <div class="stage-desc">Watch the board. Move reps from cold to hot areas.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-time">End of day</div>
+        <div class="stage-title">Close</div>
+        <div class="stage-desc">Final door counts. Mark burned areas. Prep tomorrow.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. SECTION MARK: REP -->
+  <section class="slide" data-slide="11">
+    <span class="slide-tag">Side Two</span>
+    <span class="slide-num">11 / 14</span>
+    <div class="section-mark">
+      <div class="num">02</div>
+      <div class="label">Side<strong>The Rep</strong></div>
+    </div>
+    <p class="lede">You own the area you're assigned. <strong>You don't get a new area until the current one is worked to standard.</strong></p>
+  </section>
+
+  <!-- 12. REQUEST FORMAT -->
+  <section class="slide" data-slide="12">
+    <span class="slide-tag">Required format</span>
+    <span class="slide-num">12 / 14</span>
+    <h3 class="sub">Submit through GroupMe — every time</h3>
+    <h2 class="title">No format,<br><span class="red">no area.</span></h2>
+    <div class="format-card">
+      <div class="field"><span class="field-label">Name</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Car Group</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Current Area</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Doors Knocked</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Pins / Leads</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Reason</span><span class="field-blank"></span></div>
+      <div class="field"><span class="field-label">Preferred Next</span><span class="field-blank"></span></div>
+    </div>
+  </section>
+
+  <!-- 13. ACCOUNTABILITY -->
+  <section class="slide" data-slide="13">
+    <span class="slide-tag">How we keep score</span>
+    <span class="slide-num">13 / 14</span>
+    <h2 class="title">Both sides <span class="red">measured.</span></h2>
+    <div class="two-col" style="margin-top:2rem;">
+      <div class="col-side">
+        <div class="label">Assigner / Stakeholder</div>
+        <h3>Measured on</h3>
+        <ul>
+          <li>GroupMe response time</li>
+          <li>Tracker accuracy</li>
+          <li>Holding the line — no off-SOP assigns</li>
+          <li>Professionalism under pressure</li>
+        </ul>
+      </div>
+      <div class="col-side">
+        <div class="label">The Rep</div>
+        <h3>Measured on</h3>
+        <ul>
+          <li>Door count and squeeze quality</li>
+          <li>Pin and lead accuracy</li>
+          <li>GroupMe format — every time</li>
+          <li>Respecting the line</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. CLOSING -->
+  <section class="slide closing" data-slide="14">
+    <span class="slide-tag">Run it</span>
+    <span class="slide-num">14 / 14</span>
+    <h1 class="mega">ELE<span class="accent">VATE.</span></h1>
+    <p class="lede" style="margin-top:2rem;text-align:center;">Connor owns the system.<br>The Assigner runs it. The Rep works it.<br><strong>The line holds.</strong></p>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button id="prev" aria-label="Previous">←</button>
+  <span class="counter" id="counter">01 / 14</span>
+  <button id="next" aria-label="Next">→</button>
+</nav>
+
+<div class="hint">
+  <kbd>←</kbd><kbd>→</kbd> navigate &nbsp;·&nbsp; <kbd>F</kbd> fullscreen
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  const counter = document.getElementById('counter');
+  const progressFill = document.getElementById('progressFill');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function go(i) {
+    if (i < 0 || i >= total) return;
+    slides[current].classList.remove('active');
+    if (i < current) slides[current].classList.add('prev');
+    else slides[current].classList.remove('prev');
+    current = i;
+    slides[current].classList.add('active');
+    slides[current].classList.remove('prev');
+    counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+  }
+
+  document.getElementById('next').addEventListener('click', () => go(current + 1));
+  document.getElementById('prev').addEventListener('click', () => go(current - 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      go(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      go(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      go(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      go(total - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 50) go(current + (diff < 0 ? 1 : -1));
+  });
+
+  // Init progress
+  progressFill.style.width = `${(1 / total) * 100}%`;
+</script>
+
+</body>
+</html>
